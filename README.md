@@ -2,6 +2,42 @@
 
 Grain Quality Analyzer is a browser application for inspecting rice sample images. Upload a photo or capture one with a camera to see detected rice grains, foreign objects, masks, counts, and per-grain measurements.
 
+The project began as an Open Ended Lab Project at IIT Palakkad. The broader goal is to assess 14 grain-quality parameters from an overhead photo of about 1,000 grains. This phase focuses on the step that makes those measurements possible: finding individual grains and foreign objects in a controlled photo, then giving the reviewer a mask for each detected object.
+
+[Open the live app](https://grain-quality-analyzer.vercel.app/) · [Try a repository test photo](data/rice_count/test/)
+
+![Annotated rice sample with colored object masks, detected-object IDs, and the isolated mask of a selected grain](docs/readme-images/grain-quality-analyzer-object-inspector.webp)
+
+## Try a sample
+
+1. Put the grains on a matte green background, spread them out, and photograph the sample from above in even light. You can also start with one of the repository’s test photos.
+2. Upload the photo or capture it in the app, then select **Analyze Rice Sample**.
+3. Review the estimated counts before opening **Annotated inspection**. Select an object to see its outline and isolated mask. Toggle masks to compare the detections with the original photo.
+4. Download the annotated image or grain-data CSV to record or review the measurements.
+
+| Upload preview | Analysis summary |
+| --- | --- |
+| ![Selected rice sample preview before analysis](docs/readme-images/grain-quality-analyzer-upload.webp) | ![Count estimates and per-grain measurements in pixels](docs/readme-images/grain-quality-analyzer-results.webp) |
+
+## How the analysis works
+
+1. **Separate foreground from background.** The active method uses color and brightness to separate the green backing, rice, and likely foreign matter.
+2. **Learn a reference grain shape.** Isolated grains provide a reference for the length and width of grains in the photo. The method looks for clumps that need splitting.
+3. **Separate touching grains.** The method fits elongated shapes to a clump, uses marker-controlled watershed to move cuts toward visible seams, and merges pieces that together resemble one grain.
+4. **Measure and display detections.** The backend maps masks to source-image coordinates and returns counts and geometry. The frontend shows the masks and measurements alongside the sample.
+
+## What the results cover
+
+| Output | Current scope |
+| --- | --- |
+| Length, breadth, and length-to-breadth ratio | Measured from detected masks. Length and breadth are in pixels. |
+| Grain count, foreign-object count, and whole/broken estimates | Available for controlled photos. Foreign matter is grouped in one category. Whole/broken uses a sample-relative length estimate. |
+| Other quality traits | Damage, discoloration, chalkiness, red grains, dehusking, immature or shrivelled grains, sprouting or weevil damage, and lower-class admixture remain open. |
+
+The lab presentation compared four methods on 20 controlled photos with filename reference counts. The deployed method averaged **7.05 rice grains** and **0.55 foreign objects** of absolute count error per photo. Area-based counting averaged **2.80 rice grains** of absolute error, but returned a class mask without individual outlines. The deployment uses shape-aware splitting because the inspector needs a mask for each measured grain. That comparison measures count error. Individual mask quality, whole/broken accuracy, and performance near the 1,000-grain target require separate validation.
+
+Dense overlaps can hide boundaries and cause undercounts. Pale or uneven backing can also enter the foreground mask and cause extra splits. For a closer look at those conditions, see the [active method](rice_analysis_method/README.md) and the [test photo descriptions](data/rice_count/test/README.md).
+
 ## Current application
 
 - **Frontend:** React, TypeScript, Vite, and Tailwind in `frontend/`.
